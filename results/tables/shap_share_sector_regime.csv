@@ -1,0 +1,9 @@
+sector,Carry and curve,Geopolitical (global),Geopolitical (producers),Market and dollar,Momentum,Risk,Sector,Value,regime
+Agriculture,0.4497,0.0315,0.0339,0.0710,0.3756,0.0166,0.0054,0.0163,Calm months
+Energy,0.4476,0.0260,0.0342,0.0630,0.3639,0.0363,0.0071,0.0219,Calm months
+Industrial,0.3843,0.0324,0.0438,0.0816,0.3988,0.0200,0.0046,0.0344,Calm months
+Precious,0.3087,0.0371,0.0526,0.0958,0.4384,0.0288,0.0048,0.0339,Calm months
+Agriculture,0.3656,0.0645,0.0436,0.1141,0.3402,0.0506,0.0037,0.0177,High-GPR months
+Energy,0.3905,0.0533,0.0390,0.1033,0.2815,0.0999,0.0043,0.0282,High-GPR months
+Industrial,0.3221,0.0734,0.0460,0.1363,0.3180,0.0621,0.0060,0.0360,High-GPR months
+Precious,0.2545,0.0775,0.0485,0.1526,0.3558,0.0756,0.0051,0.0303,High-GPR months

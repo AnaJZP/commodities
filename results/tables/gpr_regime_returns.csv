@@ -1,0 +1,10 @@
+,High-GPR months: ann. return,Other months: ann. return,"diff vs BL-XGB (no GPR): high, ann.","diff vs BL-XGB (no GPR): high, NW t","diff vs BL-XGB (no GPR): other, ann.","diff vs BL-XGB (no GPR): other, NW t","diff vs BL-XGB (global GPR): high, ann.","diff vs BL-XGB (global GPR): high, NW t","diff vs BL-XGB (global GPR): other, ann.","diff vs BL-XGB (global GPR): other, NW t","diff vs IV (BL prior): high, ann.","diff vs IV (BL prior): high, NW t","diff vs IV (BL prior): other, ann.","diff vs IV (BL prior): other, NW t"
+EW,0.0202,0.0736,,,,,,,,,,,,
+IV (BL prior),0.0250,0.0793,,,,,,,,,,,,
+MV-Hist,0.0469,0.0860,,,,,,,,,,,,
+MV-XGB,0.0757,0.1077,,,,,,,,,,,,
+BL-Ridge,0.0275,0.0793,,,,,,,,,,,,
+BL-XGB (no GPR),0.0315,0.0946,,,,,,,,,,,,
+BL-XGB (global GPR),0.0311,0.0913,,,,,,,,,,,,
+BL-XGB,0.0405,0.0912,0.0089,1.6191,-0.0034,-1.5898,0.0093,2.7316,-0.0001,-0.0419,0.0155,1.4199,0.0119,2.3584
+BL-XGB (HL Omega),0.0521,0.1164,,,,,,,,,,,,
