@@ -193,27 +193,25 @@ def macros(f, p, s, g):
 
 
 def tables_post():
-    """Post-sample check on metals (written only if step 6 has run)."""
-    if not (T / "post_metals_performance.csv").exists():
+    """Post-sample stress test (written only if step 6 has run)."""
+    if not (T / "post_performance.csv").exists():
         return
     v = pd.read_csv(T / "post_proxy_validation.csv", index_col=0)
-    rows = [f"{m} & {r['Corr. returns']:.3f} & {pct(r['Mean gap (ann.)'])} & {pct(r['Tracking error (ann.)'])} & "
-            f"{r['Corr. carry']:.3f} & {pct(r['Mean carry archive'])} & {pct(r['Mean carry proxy'])} \\\\"
-            for m, r in v.iterrows()]
+    src = {"LME/fixing": "A", "Front month": "B"}
+    rows = [f"{m} & {src[r['Source']]} & {r['Start']} & {r['Corr. returns']:.3f} & {pct(r['Mean gap (ann.)'])} & "
+            f"{pct(r['Tracking error (ann.)'])} & {r['Corr. carry']:.3f} & {pct(r['Mean carry archive'])} & "
+            f"{pct(r['Mean carry proxy'])} \\\\" for m, r in v.iterrows()]
     write("tab_post_validation", "\n".join(rows))
-    p = pd.read_csv(T / "post_metals_performance.csv")
+    p = pd.read_csv(T / "post_performance.csv")
+    q = p[p["Period"] == "Post"]
     rows = []
-    for per in ("Pre", "Post"):
-        q = p[p["Period"] == per]
-        lab = {"Pre": r"\multicolumn{8}{l}{\textit{January 2003--April 2023 (archive)}} \\",
-               "Post": "\\midrule\n" + r"\multicolumn{8}{l}{\textit{May 2023--November 2026 (proxies)}} \\"}[per]
-        rows.append(lab)
-        for _, r in q.iterrows():
-            name = r["Strategy"] if r["Strategy"] != "BL-XGB" else r"\textbf{BL-XGB}"
-            dsr = "---" if r["Strategy"] == "IV (BL prior)" else num(r["dSR vs IV"])
-            pv = "---" if r["Strategy"] == "IV (BL prior)" else pval(r["p vs IV"])
-            rows.append(f"{name} & {pct(r['Ann. return'])} & {pct(r['Ann. vol'])} & {num(r['Sharpe'])} & "
-                        f"{pct(r['Max DD'])} & {num(r['Turnover'], 1)} & {dsr} & {pv} \\\\")
+    for _, r in q.iterrows():
+        k = r["Strategy"]
+        name = r"\textbf{BL-XGB}" if k == "BL-XGB" else k.replace("Omega", r"$\Omega$")
+        dsr = "---" if k == "IV (BL prior)" else num(r["dSR vs IV"])
+        pv = "---" if k == "IV (BL prior)" else pval(r["p vs IV"])
+        rows.append(f"{name} & {pct(r['Ann. return'])} & {pct(r['Ann. vol'])} & {num(r['Sharpe'])} & "
+                    f"{pct(r['Max DD'])} & {num(r['Turnover'], 1)} & {dsr} & {pv} \\\\")
     write("tab_post_perf", "\n".join(rows))
     f = pd.read_csv(T / "post_forecast.csv", index_col=0)
     names = {"xgb_full": "XGBoost, all predictors", "xgb_globalgpr": "XGBoost, global GPR only",
@@ -223,27 +221,33 @@ def tables_post():
     write("tab_post_forecast", "\n".join(rows))
     m = {}
     g = lambda per, st, col: p[(p.Period == per) & (p.Strategy == st)][col].iloc[0]
-    for per in ("Pre", "Post"):
-        for key, st in (("BL", "BL-XGB"), ("IV", "IV (BL prior)"), ("EW", "EW"), ("MVX", "MV-XGB"), ("NoG", "BL-XGB (no GPR)")):
-            m[f"Post{per}SR{key}"] = num(g(per, st, "Sharpe"))
-            m[f"Post{per}Ret{key}"] = pct(g(per, st, "Ann. return"))
-            m[f"Post{per}TO{key}"] = num(g(per, st, "Turnover"), 1)
-        m[f"Post{per}dSRBL"] = num(g(per, "BL-XGB", "dSR vs IV"))
-        m[f"Post{per}pBL"] = pval(g(per, "BL-XGB", "p vs IV"))
-        m[f"Post{per}dSRMVX"] = num(g(per, "MV-XGB", "dSR vs IV"))
-        m[f"Post{per}pMVX"] = pval(g(per, "MV-XGB", "p vs IV"))
-        m[f"Post{per}DDBL"] = pct(-g(per, "BL-XGB", "Max DD"))
-        m[f"Post{per}DDMVX"] = pct(-g(per, "MV-XGB", "Max DD"))
+    for key, st in (("BL", "BL-XGB"), ("IV", "IV (BL prior)"), ("EW", "EW"), ("MVX", "MV-XGB"),
+                    ("NoG", "BL-XGB (no GPR)"), ("Glob", "BL-XGB (global GPR)"), ("HL", "BL-XGB (HL Omega)"),
+                    ("Ridge", "BL-Ridge"), ("MVH", "MV-Hist")):
+        m[f"PostSR{key}"] = num(g("Post", st, "Sharpe"))
+        m[f"PostRet{key}"] = pct(g("Post", st, "Ann. return"))
+        m[f"PostVol{key}"] = pct(g("Post", st, "Ann. vol"))
+        m[f"PostTO{key}"] = num(g("Post", st, "Turnover"), 1)
+        m[f"PostDD{key}"] = pct(-g("Post", st, "Max DD"))
+        if st != "IV (BL prior)":
+            m[f"PostdSR{key}"] = num(g("Post", st, "dSR vs IV"))
+            m[f"Postp{key}"] = pval(g("Post", st, "p vs IV"))
     m["PostMonths"] = str(int(g("Post", "BL-XGB", "Months")))
-    m["PostICFull"] = num(f.loc["xgb_full", "Rank IC (mean)"], 3)
-    m["PostICtFull"] = num(f.loc["xgb_full", "Rank IC t"])
-    m["PostICNoG"] = num(f.loc["xgb_nogpr", "Rank IC (mean)"], 3)
-    m["PostICtNoG"] = num(f.loc["xgb_nogpr", "Rank IC t"])
-    m["PostICRidge"] = num(f.loc["ridge_full", "Rank IC (mean)"], 3)
-    m["ProxyCorrMin"] = f"{v['Corr. returns'].min():.2f}"
-    m["ProxyCorrMax"] = f"{v['Corr. returns'].max():.2f}"
-    m["ProxyCarryCorrMin"] = f"{v['Corr. carry'].min():.2f}"
-    m["ProxyCarryCorrMax"] = f"{v['Corr. carry'].max():.2f}"
+    for k, lab in (("Full", "xgb_full"), ("NoG", "xgb_nogpr"), ("Glob", "xgb_globalgpr"), ("Ridge", "ridge_full")):
+        m[f"PostIC{k}"] = num(f.loc[lab, "Rank IC (mean)"], 3)
+        m[f"PostICt{k}"] = num(f.loc[lab, "Rank IC t"])
+    for grp, lab in (("A", "LME/fixing"), ("B", "Front month")):
+        w = v[v["Source"] == lab]
+        m[f"ProxyCorrMin{grp}"] = f"{w['Corr. returns'].min():.2f}"
+        m[f"ProxyCorrMax{grp}"] = f"{w['Corr. returns'].max():.2f}"
+        m[f"ProxyCarryCorrMin{grp}"] = f"{w['Corr. carry'].min():.2f}"
+        m[f"ProxyCarryCorrMax{grp}"] = f"{w['Corr. carry'].max():.2f}"
+        m[f"ProxyGapMax{grp}"] = pct(w["Mean gap (ann.)"].abs().max())
+    rg = pd.read_csv(T / "post_regime.csv", index_col=0)["value"]
+    m["PostNHigh"] = str(int(rg["High-GPR months"]))
+    for k, lab in (("NoG", "BL-XGB (no GPR)"), ("Glob", "BL-XGB (global GPR)"), ("IV", "IV (BL prior)")):
+        m[f"PostHighDiff{k}"] = pct(rg[f"diff vs {lab}: high, ann."], 2)
+        m[f"PostHighDiff{k}t"] = num(rg[f"diff vs {lab}: high, NW t"])
     with open(OUT / "numbers.tex", "a") as fh:
         fh.write("\n".join(f"\\newcommand{{\\{k}}}{{{x}}}" for k, x in m.items()) + "\n")
 

@@ -13,3 +13,4 @@ data/external/westmetall_monthend_2008_2026.csv
 paper/*.bbl
 paper/*.blg
 paper/*.toc
+data/external/yahoo_front_month_daily.csv

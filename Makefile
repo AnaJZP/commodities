@@ -17,7 +17,7 @@ figures:
 	$(PY) scripts/04_figures.py
 
 post:
-	$(PY) scripts/06_post_sample_metals.py
+	$(PY) scripts/06_post_sample.py
 
 tables:
 	$(PY) scripts/05_latex_tables.py

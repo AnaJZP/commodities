@@ -24,6 +24,7 @@ STRAT_STYLE = {
     "MV-XGB": dict(color=BRICK, lw=1.1, ls="-", zorder=3),
     "IV (BL prior)": dict(color=INK2, lw=1.2, ls=(0, (4, 2)), zorder=2),
     "EW": dict(color=MUTED, lw=1.1, ls=(0, (1, 1.5)), zorder=1),
+    "BL-Ridge": dict(color=OCHRE, lw=1.3, ls="-", zorder=4),
 }
 SECTOR_COLOR = {"Energy": BRICK, "Precious": OCHRE, "Industrial": NAVY, "Agriculture": TEAL}
 SHAP_GROUPS = {"Carry and curve": NAVY, "Momentum": OCHRE, "Market and dollar": TEAL,
@@ -180,14 +181,14 @@ def fig_ic():
     save(fig, "fig_rank_ic")
 
 
-def fig_post_metals():
-    """Post-sample stress test on metals (only if scripts/06_post_sample_metals.py has run)."""
-    f = C.TABLES / "post_metals_returns_net.csv"
+def fig_post():
+    """Post-sample stress test (only if scripts/06_post_sample.py has run)."""
+    f = C.TABLES / "post_returns_net.csv"
     if not f.exists():
         return
     import matplotlib.dates as mdates
     net = pd.read_csv(f, index_col=0, parse_dates=True)
-    cols = ["EW", "IV (BL prior)", "MV-XGB", "BL-XGB (no GPR)", "BL-XGB"]
+    cols = ["EW", "IV (BL prior)", "MV-XGB", "BL-Ridge", "BL-XGB"]
     w = (1 + net.loc["2023-05-31":, cols]).cumprod()
     w = pd.concat([pd.DataFrame(1.0, index=[pd.Timestamp("2023-04-30")], columns=cols), w])
     fig, ax = plt.subplots(figsize=(6.6, 3.0))
@@ -199,7 +200,7 @@ def fig_post_metals():
     h, l = ax.get_legend_handles_labels()
     ax.legend(h[::-1], l[::-1], ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.1),
               handlelength=2.6, columnspacing=1.4)
-    save(fig, "fig_post_metals")
+    save(fig, "fig_post")
 
 
 if __name__ == "__main__":
@@ -210,5 +211,5 @@ if __name__ == "__main__":
     print(tab.round(3).to_string())
     fig_tilts()
     fig_ic()
-    fig_post_metals()
+    fig_post()
     print("figures written to", FIG)

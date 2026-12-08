@@ -1,0 +1,15 @@
+,value
+High-GPR months,34.00000
+Other months,9.00000
+"diff vs BL-XGB (no GPR): high, ann.",0.00039
+"diff vs BL-XGB (no GPR): high, NW t",0.77905
+"diff vs BL-XGB (no GPR): all, ann.",0.00018
+"diff vs BL-XGB (no GPR): all, NW t",0.37779
+"diff vs BL-XGB (global GPR): high, ann.",0.00085
+"diff vs BL-XGB (global GPR): high, NW t",2.19936
+"diff vs BL-XGB (global GPR): all, ann.",0.00050
+"diff vs BL-XGB (global GPR): all, NW t",1.34055
+"diff vs IV (BL prior): high, ann.",0.00143
+"diff vs IV (BL prior): high, NW t",0.24334
+"diff vs IV (BL prior): all, ann.",0.00216
+"diff vs IV (BL prior): all, NW t",0.45905

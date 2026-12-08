@@ -13,7 +13,7 @@ Everything in the paper — every number, table and figure — is produced by th
 3. Turns the forecasts into Black–Litterman views. The uncertainty of each view (Ω) is the model's own recent out-of-sample error, so the portfolio leans on the model only as much as the model has earned.
 4. Compares the result, out of sample from January 2003 to April 2023, against equal weights, inverse volatility (the Black–Litterman prior), sample mean–variance, mean–variance on raw XGBoost forecasts, and Black–Litterman with ridge views or with XGBoost views that ignore geopolitics.
 5. Opens the model with SHAP values to see which signals drive the views, and whether geopolitics matters more when the world is tense.
-6. Runs a post-sample stress test on eight metals from May 2023 to November 2026 using free proxies (LME cash/3-month prices; gold and silver spot minus the T-bill rate), validated against the archive over 2008–2023, with the design frozen.
+6. Runs a post-sample stress test on all 15 commodities from May 2023 to November 2026 using free proxies (LME cash/3-month prices and gold and silver spot for eight metals; rolled front-month futures for energy, grains and platinum), validated against the archive before May 2023, with the design frozen.
 
 ## Quick start
 
@@ -23,7 +23,7 @@ pip install -r requirements.txt
 make all          # fetch data, build panel, forecast, backtest, figures, tables, paper
 ```
 
-Step 6 (the post-sample stress test) needs `data/external/westmetall_monthend_2008_2026.csv`, which is not distributed here because LME prices are licensed; rebuild it with `scripts/extract_westmetall.js` (instructions inside the script). Everything else runs from public sources.
+Step 6 (the post-sample stress test) needs two files that are not distributed here because their providers do not allow redistribution: `data/external/westmetall_monthend_2008_2026.csv` (LME prices; rebuild it with `scripts/extract_westmetall.js`) and `data/external/yahoo_front_month_daily.csv` (Yahoo Finance; rebuild it with `scripts/extract_yahoo.js`). Instructions are inside each script. Everything else runs from public sources.
 
 Or step by step:
 
@@ -34,7 +34,7 @@ Or step by step:
 | 2 | `python3 scripts/02_forecast.py` | walk-forward forecasts, CV errors, SHAP values (~10 min, 2 cores) |
 | 3 | `python3 scripts/03_backtest.py` | forecast accuracy, performance, tests, robustness |
 | 4 | `python3 scripts/04_figures.py` | figures in `results/figures/` |
-| 6 | `python3 scripts/06_post_sample_metals.py` | post-sample stress test on eight metals, May 2023–Nov 2026 (~30 min) |
+| 6 | `python3 scripts/06_post_sample.py` | post-sample stress test on all 15 commodities with free proxies, May 2023–Nov 2026 (~30 min) |
 | 5 | `python3 scripts/05_latex_tables.py` | LaTeX tables in `paper/tables/` (run after step 6) |
 | 6 | `cd paper && latexmk -pdf manuscript.tex` | the manuscript |
 
@@ -48,6 +48,7 @@ All design choices (universe, roll calendars, producer countries, hyperparameter
 | Caldara & Iacoviello (2022), GPR index, official file from [matteoiacoviello.com/gpr.htm](https://www.matteoiacoviello.com/gpr.htm). Pinned copy in `data/external/data_gpr_export.xls` (downloaded 2026-12-08, data through Nov-2026, SHA-256 `78b4329f…9c7d`) | Global GPR, threats, acts, and 44 country-level series | free for research |
 | Federal Reserve H.10 via [datasets/exchange-rates](https://github.com/datasets/exchange-rates) | Monthly exchange rates, used for a DXY-weighted dollar index | public domain |
 | [Westmetall](https://www.westmetall.com/en/markdaten.php), pinned copy `data/external/westmetall_monthend_2008_2026.csv` (month-end values, extracted 2026-12-08) | LME official cash and 3-month prices (Cu, Al, Pb, Ni, Sn, Zn), London gold fixing, fine silver (EUR/kg), ECB EUR/USD | post-sample stress test only. **LME prices are licensed data: keep this file out of public repositories** (it is in `.gitignore`); rebuild it with `scripts/extract_westmetall.js` |
+| Yahoo Finance, front-month continuous futures CL=F, HO=F, NG=F, ZC=F, ZW=F, ZS=F, PL=F; local copy `data/external/yahoo_front_month_daily.csv` (daily settlements, extracted 2026-12-08) | Proxies for WTI, heating oil, natural gas, corn, wheat, soybeans and platinum | post-sample stress test only. Not redistributed (it is in `.gitignore`); rebuild it with `scripts/extract_yahoo.js` |
 | FRED, series TB3MS, pinned copy `data/external/TB3MS.csv` | 3-month Treasury bill rate | post-sample stress test only |
 
 `scripts/01_build_data.py` checks every futures series against its spot price: the correlation is 0.84–0.997 and the average futures-minus-spot gap matches the average carry, which confirms that contracts are matched correctly across rolls.
