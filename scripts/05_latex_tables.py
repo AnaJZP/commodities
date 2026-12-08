@@ -99,7 +99,7 @@ def table_rob():
     r = pd.read_csv(T / "robustness.csv", index_col=0)
     rows = []
     for k, x in r.iterrows():
-        lab = k.replace("Omega", r"$\Omega$").replace("tau", r"$\tau$").replace("delta", r"$\delta$")
+        lab = k.replace("Omega", r"$\Omega$").replace("tau", r"$\tau$").replace("delta", r"$\delta$").replace(" x ", r" $\times$ ")
         rows.append(f"{lab} & {pct(x['Ann. return'])} & {pct(x['Ann. vol'])} & {num(x['Sharpe'])} & "
                     f"{pct(x['Max DD'])} & {num(x['Turnover'], 1)} & "
                     f"{'---' if pd.isna(x['dSR vs IV']) else num(x['dSR vs IV'])} & {pval(x['p vs IV'])} \\\\")
