@@ -1,6 +1,6 @@
 # Machine-Learning Views, Geopolitical Risk and Black–Litterman Allocation in Commodity Futures
 
-Replication package for the manuscript of the same title by Ana Lorena Jiménez-Preciado, Ambrosio Ortíz-Ramírez and Josue Alan Cantu-Esquivel (Escuela Superior de Economía, Instituto Politécnico Nacional), prepared for *Commodities* (MDPI). Contact: ajimenezp@ipn.mx.
+Replication package for the manuscript of the same title by Ana Lorena Jiménez-Preciado, Ambrosio Ortíz-Ramírez and Josué Alan Cantú-Esquivel (Escuela Superior de Economía, Instituto Politécnico Nacional), prepared for *Commodities* (MDPI). Contact: ajimenezp@ipn.mx.
 
 Repository: https://github.com/AnaJZP/commodities
 
