@@ -4,7 +4,7 @@ Replication package for the manuscript of the same title by Ana Lorena Jiménez-
 
 Repository: https://github.com/AnaJZP/commodities
 
-Everything in the paper — every number, table and figure — is produced by the scripts in this repository from public data. Nothing is typed by hand.
+Every number, table and figure reported in the manuscript is produced by the scripts in this repository. Nothing is typed by hand. The manuscript itself is not part of the repository; this repository contains the workflow and the code.
 
 ## What the study does
 
@@ -20,7 +20,7 @@ Everything in the paper — every number, table and figure — is produced by th
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make all          # fetch data, build panel, forecast, backtest, figures, tables, paper
+make all          # fetch data, build panel, forecast, backtest, figures, post-sample test, tables
 ```
 
 Step 6 (the post-sample stress test) needs two files that are not distributed here because their providers do not allow redistribution: `data/external/westmetall_monthend_2008_2026.csv` (LME prices; rebuild it with `scripts/extract_westmetall.js`) and `data/external/yahoo_front_month_daily.csv` (Yahoo Finance; rebuild it with `scripts/extract_yahoo.js`). Instructions are inside each script. Everything else runs from public sources.
@@ -35,8 +35,7 @@ Or step by step:
 | 3 | `python3 scripts/03_backtest.py` | forecast accuracy, performance, tests, robustness |
 | 4 | `python3 scripts/04_figures.py` | figures in `results/figures/` |
 | 6 | `python3 scripts/06_post_sample.py` | post-sample stress test on all 15 commodities with free proxies, May 2023–Nov 2026 (~30 min) |
-| 5 | `python3 scripts/05_latex_tables.py` | LaTeX tables in `paper/tables/` (run after step 6) |
-| 6 | `cd paper && latexmk -pdf manuscript.tex` | the manuscript |
+| 5 | `python3 scripts/05_latex_tables.py` | LaTeX table bodies and the macro file `numbers.tex` with every reported number, in `results/latex/` (run after step 6) |
 
 All design choices (universe, roll calendars, producer countries, hyperparameter grid, Black–Litterman parameters, costs) live in `src/blcx/config.py`. The random seed is fixed.
 
@@ -53,10 +52,6 @@ All design choices (universe, roll calendars, producer countries, hyperparameter
 
 `scripts/01_build_data.py` checks every futures series against its spot price: the correlation is 0.84–0.997 and the average futures-minus-spot gap matches the average carry, which confirms that contracts are matched correctly across rolls.
 
-## LaTeX
-
-The manuscript uses the official MDPI APA template (`paper/Definitions/mdpi.cls` v6.5e, 2026-11-09; *Commodities* uses APA author–date references) with the bibliography in `paper/references.bib`. Compile with `latexmk -pdf` (runs BibTeX automatically). On Debian/Ubuntu you need `texlive-latex-extra`, `texlive-plain-generic`, `texlive-font-utils`, `texlive-fonts-extra` and `texlive-humanities`; a full TeX Live or MacTeX installation already has everything.
-
 ## Layout
 
 ```
@@ -64,8 +59,7 @@ src/blcx/        library code (data, features, models, Black–Litterman, backte
 scripts/         numbered pipeline steps
 data/raw/        downloaded sources (not edited)
 data/processed/  derived panel, forecasts, weights, SHAP values
-results/         tables (CSV) and figures (PDF/PNG)
-paper/           MDPI LaTeX manuscript
+results/         tables (CSV), figures (PDF/PNG) and LaTeX table bodies
 ```
 
 ## Data licences

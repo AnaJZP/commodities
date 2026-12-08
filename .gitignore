@@ -2,15 +2,7 @@ data/raw/
 __pycache__/
 *.pyc
 .venv/
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.fls
-paper/*.fdb_latexmk
-paper/*.synctex.gz
+paper/
 results/log_*.txt
 data/external/westmetall_monthend_2008_2026.csv
-paper/*.bbl
-paper/*.blg
-paper/*.toc
 data/external/yahoo_front_month_daily.csv

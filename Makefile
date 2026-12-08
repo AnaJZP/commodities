@@ -1,7 +1,7 @@
-# Full replication: make all   (about 15 minutes on a 2-core laptop)
+# Full replication: make all   (about 45 minutes on a 2-core laptop)
 PY ?= python3
 
-all: data forecasts backtest figures post tables paper
+all: data forecasts backtest figures post tables
 
 data:
 	bash scripts/00_fetch_data.sh
@@ -22,11 +22,7 @@ post:
 tables:
 	$(PY) scripts/05_latex_tables.py
 
-paper: tables
-	cd paper/Definitions && for f in logo-mdpi logo-ccby logo-updates; do [ -f $$f-eps-converted-to.pdf ] || epstopdf $$f.eps --outfile=$$f-eps-converted-to.pdf; done
-	cd paper && latexmk -pdf -interaction=nonstopmode manuscript.tex
-
 clean:
-	rm -rf data/processed/* results/tables/* results/figures/*
+	rm -rf data/processed/* results/tables/* results/figures/* results/latex/*
 
-.PHONY: all data forecasts backtest figures post tables paper clean
+.PHONY: all data forecasts backtest figures post tables clean

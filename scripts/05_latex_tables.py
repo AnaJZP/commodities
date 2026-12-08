@@ -1,7 +1,8 @@
 """Step 5: LaTeX tables and a macro file with every number quoted in the text.
 
-The manuscript never contains a hand-typed result: it reads
-paper/tables/*.tex and paper/tables/numbers.tex, which this script writes.
+Writes results/latex/*.tex (table bodies) and results/latex/numbers.tex (one
+LaTeX macro per number reported in the manuscript), so that no result in the
+manuscript is typed by hand.
 """
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ import pandas as pd
 from blcx import config as C
 
 T = C.TABLES
-OUT = C.ROOT / "paper" / "tables"
+OUT = C.ROOT / "results" / "latex"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
